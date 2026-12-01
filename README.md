@@ -35,6 +35,19 @@ python3 serve.py                  # 默认 SQLite，数据写入 data/metro-star
 
 `serve.py` 同时提供静态文件和 `/api/state` 接口，不再支持用 `python3 -m http.server` 运行——那样页面仍能打开，但所有修改只会留在浏览器里。
 
+## 镜像
+
+推送形如 `v1.2.3` 的 tag 时，GitHub Actions 会运行 [`.github/workflows/docker-publish.yml`](.github/workflows/docker-publish.yml)，构建 amd64/arm64 多架构镜像并推送到 GitHub Container Registry：
+
+```bash
+docker pull ghcr.io/foreverjin/metro-start:1.2.3
+docker pull ghcr.io/foreverjin/metro-start:latest
+```
+
+tag `v1.2.3` 会同时产生 `1.2.3`、`1.2`、`1` 和 `latest`；`v1.2` 产生 `1.2`、`1`、`latest`。也可以在 Actions 页面手动触发 `workflow_dispatch`，填入任意镜像标签。
+
+镜像以 `:latest` 公开拉取前需要仓库为 public，或在 GitHub 包设置里把该 package 的可见性改为 public。
+
 ## 数据库配置
 
 默认使用 **SQLite**，零配置、零外部依赖。后端通过环境变量或 `config.json` 选择，优先级为：环境变量 > `config.json` > 内置默认。完整键名见 [`.env.example`](.env.example) 和 [`config.example.json`](config.example.json)。
