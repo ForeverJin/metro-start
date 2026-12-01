@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="description" content="Win8 磁贴风格浏览器导航主页">
+  <title>开始 · Metro Start</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230078d7'/%3E%3Cpath d='M8 9h7v7H8zm9 0h7v7h-7zM8 18h7v7H8zm9 0h7v7h-7z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/metro-ui-icons.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#bookmarks">跳到快捷方式</a>
+  <noscript>
+    <p class="noscript-message">此页面需要启用 JavaScript 才能显示和编辑磁贴。</p>
+  </noscript>
+
+  <div class="app-shell">
+    <nav class="global-actions" aria-label="页面设置">
+      <button id="settings-button" class="text-button global-settings-button" type="button">
+        <span class="mif-cog" aria-hidden="true"></span>设置
+      </button>
+    </nav>
+
+    <main>
+      <section class="search-section" aria-label="网页搜索">
+        <div class="search-controls">
+          <form id="search-form" class="search-form" role="search">
+            <span class="mif-search search-icon" aria-hidden="true"></span>
+            <input id="search-input" name="q" type="search" autocomplete="off" spellcheck="false"
+              placeholder="搜索网页，输入网址可直接打开" aria-label="搜索网页或输入网址">
+            <button class="search-submit" type="submit" aria-label="搜索">
+              <span class="mif-arrow-right" aria-hidden="true"></span>
+            </button>
+          </form>
+
+          <label class="engine-select">
+            <span class="sr-only">搜索引擎</span>
+            <select id="engine">
+              <option value="bing">Bing</option>
+              <option value="google">Google</option>
+              <option value="baidu">百度</option>
+              <option value="duckduckgo">DuckDuckGo</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <section class="bookmarks-section" id="bookmarks" aria-labelledby="bookmarks-title">
+        <div class="section-heading bookmarks-heading">
+          <div>
+            <h2 id="bookmarks-title">容器服务</h2>
+          </div>
+        </div>
+
+        <div id="empty-state" class="empty-state" hidden>
+          <span class="mif-apps" aria-hidden="true"></span>
+          <p id="empty-copy">这个分组还没有磁贴。添加一个常用地址，让它成为你的第一块磁贴。</p>
+        </div>
+
+        <div class="tile-pager">
+          <div id="tile-viewport" class="tile-viewport" tabindex="0" role="region"
+            aria-roledescription="磁贴翻页区" aria-label="Docker 容器服务磁贴">
+            <div id="tile-track" class="tile-track"></div>
+          </div>
+          <nav id="page-controls" class="page-controls" aria-label="磁贴翻页" hidden>
+            <button id="page-prev" class="page-arrow" type="button" aria-label="上一页磁贴">
+              <span class="mif-arrow-left" aria-hidden="true"></span>
+            </button>
+            <div id="page-dots" class="page-dots" role="group" aria-label="磁贴页码"></div>
+            <span id="page-status" class="page-status" aria-live="polite"></span>
+            <button id="page-next" class="page-arrow" type="button" aria-label="下一页磁贴">
+              <span class="mif-arrow-right" aria-hidden="true"></span>
+            </button>
+          </nav>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <dialog id="bookmark-dialog" class="dialog" aria-labelledby="dialog-title">
+    <form id="bookmark-form" class="dialog-form" method="dialog" novalidate>
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">SHORTCUT</p>
+          <h2 id="dialog-title">添加快捷方式</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog aria-label="关闭">
+          <span class="mif-close" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      <input id="bookmark-id" type="hidden">
+      <label class="field">
+        <span>名称</span>
+        <input id="bookmark-name" name="name" type="text" maxlength="40" required placeholder="例如：Jellyfin">
+      </label>
+      <label class="field">
+        <span>网址</span>
+        <input id="bookmark-url" name="url" type="text" inputmode="url" required placeholder="http://192.168.8.114:8096/">
+      </label>
+      <div class="field-row">
+        <label class="field">
+          <span>磁贴尺寸</span>
+          <select id="bookmark-size" name="size">
+            <option value="small">小</option>
+            <option value="medium" selected>中</option>
+            <option value="wide">宽</option>
+            <option value="large">大</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>所属分组</span>
+          <select id="bookmark-group" name="group"></select>
+        </label>
+      </div>
+      <div class="field-row">
+        <label class="field">
+          <span>角标位置</span>
+          <select id="bookmark-badge-position" name="badgePosition">
+            <option value="">无角标</option>
+            <option value="top">右上</option>
+            <option value="bottom">右下</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>角标文字</span>
+          <input id="bookmark-badge" name="badge" type="text" maxlength="12" placeholder="例如：NEW、12">
+        </label>
+      </div>
+      <label class="field">
+        <span>图标</span>
+        <span class="icon-picker-wrap">
+          <span id="icon-preview" class="mif-earth icon-preview" aria-hidden="true"></span>
+          <input id="bookmark-icon" name="icon" type="text" maxlength="40" placeholder="earth" aria-label="Metro UI 图标名">
+        </span>
+      </label>
+      <div class="icon-suggestions" role="group" aria-label="常用图标">
+        <button type="button" data-icon="earth" title="地球"><span class="mif-earth" aria-hidden="true"></span><span class="sr-only">地球</span></button>
+        <button type="button" data-icon="mail" title="邮件"><span class="mif-mail" aria-hidden="true"></span><span class="sr-only">邮件</span></button>
+        <button type="button" data-icon="calendar" title="日历"><span class="mif-calendar" aria-hidden="true"></span><span class="sr-only">日历</span></button>
+        <button type="button" data-icon="youtube" title="视频"><span class="mif-youtube" aria-hidden="true"></span><span class="sr-only">视频</span></button>
+        <button type="button" data-icon="music" title="音乐"><span class="mif-music" aria-hidden="true"></span><span class="sr-only">音乐</span></button>
+        <button type="button" data-icon="books" title="阅读"><span class="mif-books" aria-hidden="true"></span><span class="sr-only">阅读</span></button>
+        <button type="button" data-icon="news" title="新闻"><span class="mif-news" aria-hidden="true"></span><span class="sr-only">新闻</span></button>
+        <button type="button" data-icon="map" title="地图"><span class="mif-map" aria-hidden="true"></span><span class="sr-only">地图</span></button>
+        <button type="button" data-icon="github" title="GitHub"><span class="mif-github" aria-hidden="true"></span><span class="sr-only">GitHub</span></button>
+        <button type="button" data-icon="folder" title="文件夹"><span class="mif-folder" aria-hidden="true"></span><span class="sr-only">文件夹</span></button>
+        <button type="button" data-icon="code" title="代码"><span class="mif-code" aria-hidden="true"></span><span class="sr-only">代码</span></button>
+        <button type="button" data-icon="gamepad" title="游戏"><span class="mif-gamepad" aria-hidden="true"></span><span class="sr-only">游戏</span></button>
+      </div>
+      <p class="field-hint">图标名使用 Metro UI 字体，例如 <code>earth</code>、<code>calendar</code>、<code>folder</code>。</p>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+
+      <div class="dialog-actions">
+        <button id="delete-button" class="text-button danger" type="button" hidden>删除</button>
+        <span class="spacer"></span>
+        <button class="text-button" type="button" data-close-dialog>取消</button>
+        <button class="primary-button" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="settings-dialog" class="dialog drawer" aria-labelledby="settings-title" aria-describedby="settings-description" aria-modal="true">
+    <form id="settings-form" class="dialog-form drawer-form" method="dialog">
+      <div class="dialog-heading drawer-heading">
+        <div>
+          <p class="eyebrow">PERSONALIZE</p>
+          <h2 id="settings-title">总体设置</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog aria-label="关闭设置">
+          <span class="mif-close" aria-hidden="true"></span>
+        </button>
+      </div>
+      <p id="settings-description" class="sr-only">从右侧打开的功能设置抽屉，可调整外观、分组和默认磁贴。</p>
+      <section class="settings-section settings-section--appearance" aria-labelledby="appearance-settings-title">
+        <div class="settings-section-heading">
+          <div>
+            <h3 id="appearance-settings-title">外观</h3>
+            <p>调整页面背景和磁贴的显示方式。</p>
+          </div>
+        </div>
+        <label class="switch-row">
+          <span>深色背景</span>
+          <input id="theme-toggle" type="checkbox" role="switch">
+        </label>
+        <label class="switch-row">
+          <span>显示磁贴图标</span>
+          <input id="icons-toggle" type="checkbox" role="switch">
+        </label>
+      </section>
+      <section class="settings-section" aria-labelledby="groups-settings-title">
+        <div class="settings-section-heading">
+          <div>
+            <h3 id="groups-settings-title">磁贴分组</h3>
+            <p>重命名、排序或删除分组；磁贴可移动到任意分组。</p>
+          </div>
+          <span id="group-count" class="settings-count">1 个分组</span>
+        </div>
+        <div class="settings-group-actions">
+          <label class="settings-group-select">
+            <span>首页显示分组</span>
+            <select id="settings-group-select"></select>
+          </label>
+          <button id="settings-add-bookmark" class="text-button settings-add-bookmark" type="button">
+            <span class="mif-plus" aria-hidden="true"></span>添加磁贴
+          </button>
+        </div>
+        <div id="group-editor" class="group-editor"></div>
+        <div class="group-add-row">
+          <input id="new-group-name" type="text" maxlength="24" autocomplete="off"
+            placeholder="新分组名称" aria-label="新分组名称">
+          <button id="add-group-button" class="text-button" type="button">
+            <span class="mif-plus" aria-hidden="true"></span>添加分组
+          </button>
+        </div>
+      </section>
+      <section class="settings-section" aria-labelledby="storage-settings-title">
+        <div class="settings-section-heading">
+          <div>
+            <h3 id="storage-settings-title">数据存储</h3>
+            <p>磁贴和设置保存在服务器数据库，换设备也能继续使用。</p>
+          </div>
+          <span id="storage-status" class="settings-count storage-status" data-state="local">仅本机</span>
+        </div>
+        <div class="storage-meta">
+          <span>后端 <strong id="storage-backend">仅本机</strong></span>
+          <span>版本 <strong id="storage-revision">离线</strong></span>
+        </div>
+        <div class="storage-actions">
+          <button id="storage-sync" class="text-button" type="button">
+            <span class="mif-sync" aria-hidden="true"></span>立即同步
+          </button>
+          <button id="storage-reload" class="text-button" type="button">
+            <span class="mif-download" aria-hidden="true"></span>从服务器重新加载
+          </button>
+        </div>
+        <p id="storage-hint" class="field-hint">正在检查服务器连接。</p>
+      </section>
+      <p class="field-hint">分组和入口保存在服务器数据库，同一局域网内的设备共享同一份数据。</p>
+      <div class="dialog-actions drawer-actions">
+        <button id="reset-button" class="text-button danger" type="button">恢复默认磁贴</button>
+        <span class="spacer"></span>
+        <button class="primary-button" type="submit">完成</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

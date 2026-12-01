@@ -1,0 +1,49 @@
+# Metro Start — default setup uses SQLite inside the named volume.
+#
+#   cp .env.example .env
+#   docker compose up -d --build
+#   open http://<host>:4173/
+#
+# To use an external MySQL server instead, set in .env:
+#   METRO_START_BACKEND=mysql
+#   METRO_START_MYSQL_HOST=...       (e.g. mysql-server when attached to its network)
+#   METRO_START_MYSQL_USER=...
+#   METRO_START_MYSQL_PASSWORD=...
+#   METRO_START_MYSQL_DATABASE=metro_start
+#
+# When the MySQL server runs in another Compose project, attach this service to
+# that network so the container name resolves. The network is declared at the
+# bottom of this file; remove it if you only use SQLite.
+
+services:
+  metro-start:
+    build: .
+    image: metro-start:latest
+    container_name: metro-start
+    restart: unless-stopped
+    ports:
+      - "${METRO_START_PORT:-4173}:4173"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      METRO_START_PORT: "4173"
+    networks:
+      - default
+      - mysql-server_default
+    volumes:
+      - metro-start-data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:4173/api/health', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+      retries: 3
+
+volumes:
+  metro-start-data:
+
+networks:
+  mysql-server_default:
+    external: true
+    name: mysql-server_default

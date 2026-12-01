@@ -1,0 +1,14 @@
+data/
+.debug/
+__pycache__/
+*.pyc
+*.db
+*.db-wal
+*.db-shm
+.env
+.venv/
+preview-container.png
+Dockerfile
+docker-compose.yml
+.dockerignore
+.gitignore

@@ -1,0 +1,15 @@
+{
+  "backend": "sqlite",
+  "sqlite": {
+    "path": "data/metro-start.db"
+  },
+  "mysql": {
+    "host": "mysql-server",
+    "port": 3306,
+    "user": "root",
+    "password": "",
+    "database": "metro_start",
+    "charset": "utf8mb4",
+    "unix_socket": null
+  }
+}
