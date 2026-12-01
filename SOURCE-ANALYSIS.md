@@ -5,7 +5,6 @@
 | 项目 | 结果 |
 | --- | --- |
 | 仓库 | <https://github.com/olton/metroui> |
-| 本地目录 | `/home/MrQiang/metroui/metroui` |
 | 分支 / 提交 | `dev` / `d7524f4ee31b715c8a7ea2b587d6a3e0d73d0450` |
 | 版本 | 5.1.21 |
 | 许可 | MIT |

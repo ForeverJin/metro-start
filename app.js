@@ -48,7 +48,7 @@
     { id: "weiyu-mcp", name: "未雨 MCP", port: 8787, size: "small", icon: "server" },
     { id: "meatshell", name: "MeatShell", port: 8765, size: "small", icon: "tools" },
     { id: "danmu-api", name: "弹幕 API", port: 9321, size: "small", icon: "alarm" },
-    { id: "fnos-cron", name: "定时任务", port: 3012, size: "small", icon: "calendar" },
+    { id: "scheduled-tasks", name: "定时任务", port: 3012, size: "small", icon: "calendar" },
     { id: "ophanim", name: "OPHANIM", port: 18789, size: "small", icon: "tv" },
   ];
 
