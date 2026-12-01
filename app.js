@@ -32,6 +32,7 @@
     theme: "dark",
     showIcons: true,
     engine: "bing",
+    activeGroup: "",
   };
   const DOCKER_SERVICES = [
     { id: "sun-panel", name: "Sun-Panel", port: 3003, size: "large", icon: "dashboard" },
@@ -521,6 +522,7 @@
       theme: THEMES.has(settings.theme) ? settings.theme : DEFAULT_SETTINGS.theme,
       showIcons: typeof settings.showIcons === "boolean" ? settings.showIcons : DEFAULT_SETTINGS.showIcons,
       engine: Object.hasOwn(ENGINES, settings.engine) ? settings.engine : DEFAULT_SETTINGS.engine,
+      activeGroup: typeof settings.activeGroup === "string" ? settings.activeGroup.slice(0, 100) : "",
     };
   }
 
@@ -703,9 +705,21 @@
   }
 
   function ensureActiveGroup() {
+    const remembered = state.settings?.activeGroup;
+    if (remembered && state.groups.some((group) => group.id === remembered)) {
+      activeGroupId = remembered;
+      return;
+    }
     if (!state.groups.some((group) => group.id === activeGroupId)) {
       activeGroupId = state.groups[0].id;
     }
+  }
+
+  function rememberActiveGroup() {
+    if (!state?.settings) return;
+    if (state.settings.activeGroup === activeGroupId) return;
+    state.settings.activeGroup = activeGroupId;
+    saveState();
   }
 
   function updateCount() {
@@ -721,6 +735,7 @@
   function selectGroup(groupId) {
     if (!state.groups.some((group) => group.id === groupId)) return;
     activeGroupId = groupId;
+    rememberActiveGroup();
     renderBookmarks();
     if (elements.settingsDialog.open) syncSettingsGroupSelect();
   }
@@ -1406,6 +1421,7 @@
     const group = { id: createId(), name };
     state.groups.push(group);
     activeGroupId = group.id;
+    state.settings.activeGroup = group.id;
     elements.newGroupName.value = "";
     saveState();
     if (elements.settingsDialog.open) renderGroupEditor();
@@ -1472,6 +1488,7 @@
     ));
     state.groups = remaining;
     if (activeGroupId === groupId) activeGroupId = targetGroup.id;
+    state.settings.activeGroup = activeGroupId;
     disarmGroupDelete();
     saveState();
     renderGroupEditor();
@@ -1610,6 +1627,7 @@
       };
     } else {
       activeGroupId = groupId;
+      state.settings.activeGroup = groupId;
       const bookmark = {
         id: createId(),
         name: name.slice(0, 40),
@@ -1634,6 +1652,7 @@
     }
 
     activeGroupId = groupId;
+    state.settings.activeGroup = groupId;
     saveState();
     renderBookmarks({ revealId: id });
     closeDialog(elements.bookmarkDialog);
@@ -2017,6 +2036,7 @@
     }
     state.bookmarks = cloneDefaults();
     activeGroupId = DEFAULT_GROUP_ID;
+    state.settings.activeGroup = DEFAULT_GROUP_ID;
     saveState();
     renderGroupEditor();
     renderBookmarks();
