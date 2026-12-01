@@ -1,6 +1,6 @@
 # Metro Start
 
-一个受 Windows 8 开始屏幕启发、面向 FNOS Docker 服务的浏览器导航主页。项目从 [olton/metroui](https://github.com/olton/metroui) 中提取图标字体作为视觉素材，但不依赖 Metro UI 的完整 CSS/JS 运行时。
+一个受 Windows 8 开始屏幕启发的浏览器导航主页，用于整理自建服务的网址入口。磁贴使用纯色块和图标字体呈现，支持分页、拖动排序和编辑。项目从 [olton/metroui](https://github.com/olton/metroui) 中提取图标字体作为视觉素材，但不依赖 Metro UI 的完整 CSS/JS 运行时。
 
 ## 源码分析
 
@@ -11,27 +11,26 @@ Metro UI 的仓库结构、磁贴规范、图标素材与取舍说明见 [SOURCE
 ### Docker（推荐）
 
 ```bash
-cd /home/MrQiang/metroui/metro-start
 cp .env.example .env          # 按需修改，默认 SQLite
 docker compose up -d --build
 ```
 
-然后访问 <http://<主机>:4173/>。数据保存在 Docker 具名卷 `metro-start-data`（容器内 `/app/data`）中，`docker compose down` 不会删除；只有 `docker compose down -v` 才会清空。
+然后访问 <http://localhost:4173/>。数据保存在 Docker 具名卷 `metro-start-data`（容器内 `/app/data`）中，`docker compose down` 不会删除；只有 `docker compose down -v` 才会清空。
 
-构建时如果 Docker Hub 或 PyPI 不可达，可覆盖镜像源：
+构建时如果 Docker Hub 或 PyPI 不可达，可用 `--build-arg` 覆盖镜像源：
 
 ```bash
 docker build \
-  --build-arg PYTHON_IMAGE=docker.m.daocloud.io/library/python:3.11-slim \
-  --build-arg PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple \
+  --build-arg PYTHON_IMAGE=<registry>/library/python:3.11-slim \
+  --build-arg PIP_INDEX_URL=<mirror>/simple \
   -t metro-start:latest .
 ```
 
 ### Python 直接运行
 
 ```bash
-cd /home/MrQiang/metroui/metro-start
-python3 serve.py              # 默认 SQLite，数据写入 data/metro-start.db
+pip install -r requirements.txt   # 仅 MySQL 后端需要；SQLite 只用标准库
+python3 serve.py                  # 默认 SQLite，数据写入 data/metro-start.db
 ```
 
 `serve.py` 同时提供静态文件和 `/api/state` 接口，不再支持用 `python3 -m http.server` 运行——那样页面仍能打开，但所有修改只会留在浏览器里。
@@ -46,7 +45,7 @@ python3 serve.py              # 默认 SQLite，数据写入 data/metro-start.db
 
 ```bash
 METRO_START_BACKEND=mysql
-METRO_START_MYSQL_HOST=mysql-server      # 容器内用服务名；宿主机测试用 127.0.0.1
+METRO_START_MYSQL_HOST=mysql              # MySQL 服务器地址或容器名
 METRO_START_MYSQL_PORT=3306
 METRO_START_MYSQL_USER=root
 METRO_START_MYSQL_PASSWORD=<密码>
@@ -54,7 +53,7 @@ METRO_START_MYSQL_DATABASE=metro_start
 ```
 
 - 账号需要有 `CREATE DATABASE` 权限，库和表会在首次连接时自动创建（`utf8mb4`）。
-- 若 MySQL 运行在另一个 Compose 项目里，`docker-compose.yml` 已把本服务接入 `mysql-server_default` 外部网络，容器内可直接用 `mysql-server` 或 `mysql` 作为主机名。改用其他 MySQL 时修改该文件底部的网络名，或直接填宿主 IP。
+- 如果 MySQL 是另一个 Compose 项目里的容器，需要有共同网络才能用容器名访问。`docker-compose.yml` 底部预留了外部网络声明（默认名 `mysql-server_default`），按实际网络名修改，然后把该网络加到 `metro-start` 服务的 `networks` 中；也可以用宿主机 IP 或域名直接连接。
 - PyMySQL 是纯 Python 驱动，`requirements.txt` 里已包含；它不启动额外的 MySQL 服务。
 
 ### 数据迁移
@@ -72,7 +71,7 @@ METRO_START_MYSQL_DATABASE=metro_start
 ## 功能
 
 - 实时时钟和中文时段问候，时间固定使用 24 小时制
-- 默认收录当前 FNOS 主机上由 Docker 暴露的 Web 控制台
+- 内置一组示例磁贴，可在页面上增删改并保存到服务器
 - 磁贴地址自动使用当前主页的主机名，适配局域网 IP 变化
 - Bing、Google、百度、DuckDuckGo 搜索引擎下拉切换
 - 输入网址直接打开，输入普通文字调用搜索
@@ -119,32 +118,13 @@ METRO_START_MYSQL_DATABASE=metro_start
 - 显式 12 列/行定位和复杂响应式定位类
 - `.tiles-group` 分组标题
 
-当前页面是静态 Docker 导航主页，重点是磁贴本身的可读性、分页和编辑，不需要把完整 Metro UI 内容组件搬进来。双面翻转也是本项目的刻意扩展，不是参考工程原有行为。
+本项目的重点是磁贴本身的可读性、分页和编辑，不需要把完整 Metro UI 内容组件搬进来。双面翻转也是本项目的刻意扩展，不是参考工程原有行为。
 
-## Docker 服务入口
+## 默认磁贴
 
-默认磁贴使用当前访问主页的主机名加各容器映射端口。例如从 `http://192.168.8.114:4173/` 打开时，Jellyfin 磁贴指向 `http://192.168.8.114:8096/`。
+首次打开时会写入一组内置示例磁贴，全部位于“容器服务”分组。内置条目在 [`app.js`](app.js) 的 `DOCKER_SERVICES` 中定义，只包含服务名、端口和图标。
 
-| 服务 | 地址 |
-| --- | --- |
-| Sun-Panel | `http://<主机>:3003/` |
-| Jellyfin | `http://<主机>:8096/` |
-| Emby | `http://<主机>:8098/` |
-| Portainer | `http://<主机>:9000/` |
-| Home Assistant | `http://<主机>:8123/` |
-| SmartStrm | `http://<主机>:8024/` |
-| AutoSymlink | `http://<主机>:8095/` |
-| MDC-NG | `http://<主机>:9208/` |
-| Ecomp | `http://<主机>:5000/` |
-| WorkBuddy | `http://<主机>:8788/` |
-| QuantumArk | `http://<主机>:8790/` |
-| 未雨 MCP | `http://<主机>:8787/` |
-| MeatShell | `http://<主机>:8765/` |
-| 弹幕 API | `http://<主机>:9321/` |
-| 定时任务 | `http://<主机>:3012/` |
-| OPHANIM | `http://<主机>:18789/` |
-
-主页本身运行在 `4173` 端口，这些容器使用 Docker 单独映射到 FNOS 主机的端口。容器 IP 不直接暴露给浏览器，所以磁贴使用“主机局域网 IP + 映射端口”。
+磁贴地址不写死主机：页面用浏览器当前访问的主机名加上各项的端口拼接而成。因此同一份数据通过局域网 IP、域名或反向代理访问时，磁贴都能指向正确的位置，不需要逐条修改。内置列表只是起点，可在页面上增删改，或直接在设置里恢复默认。
 
 ## 验证记录
 
